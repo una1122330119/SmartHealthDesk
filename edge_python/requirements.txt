@@ -1,0 +1,15 @@
+# 真实串口阶段
+pyserial
+
+# 华为云 MQTT 阶段
+paho-mqtt
+
+# 姿态检测阶段
+opencv-python
+ultralytics
+
+# 闭眼 / 疲劳检测阶段
+mediapipe
+
+# 配置文件管理，可选
+python-dotenv

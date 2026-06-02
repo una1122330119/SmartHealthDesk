@@ -1,0 +1,310 @@
+<view class="page {{displayRiskClass}}">
+  <view class="aurora aurora-a"></view>
+  <view class="aurora aurora-b"></view>
+  <view class="aurora aurora-c"></view>
+  <view class="mesh mesh-top"></view>
+
+  <view class="safe-top"></view>
+
+  <view class="header">
+    <view>
+      <view class="app-title">智能健康桌面管家</view>
+      <view class="app-subtitle">AIoT Health Desk · Cloud Dashboard</view>
+    </view>
+    <view class="live-pill">
+      <view class="live-dot"></view>
+      <text>LIVE</text>
+    </view>
+  </view>
+
+  <view wx:if="{{error}}" class="glass error-panel">
+    <view class="error-title">连接异常</view>
+    <view class="error-text">{{error}}</view>
+  </view>
+
+  <view class="glass hero-card">
+    <view class="hero-top">
+      <view>
+        <view class="hero-kicker">{{displayRiskIcon}} {{displayRiskLabel}}</view>
+        <view class="hero-title">{{displayHeroTitle}}</view>
+        <view class="hero-subtitle">{{displayHeroSubtitle}}</view>
+      </view>
+      <view class="sync-chip">
+        <view class="sync-dot"></view>
+        <view>{{loading ? '刷新中' : '已同步'}}</view>
+      </view>
+    </view>
+
+    <view class="hero-body">
+      <view class="score-orb">
+        <view class="score-glow"></view>
+        <view class="score-number">{{displayScore}}</view>
+        <view class="score-label">{{displayScoreText}}</view>
+      </view>
+
+      <view class="hero-info">
+        <view class="hero-line">
+          <text class="hero-line-label">综合状态</text>
+          <text class="hero-line-val">{{displayHealthText}}</text>
+        </view>
+        <view class="hero-line">
+          <text class="hero-line-label">姿态检测</text>
+          <text class="hero-line-val">{{view.postureText}}</text>
+        </view>
+        <view class="hero-line">
+          <text class="hero-line-label">光照状态</text>
+          <text class="hero-line-val">{{view.lightText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="hero-tags">
+      <view class="tag">{{view.tempText}}</view>
+      <view class="tag">{{view.humidityText}}</view>
+      <view class="tag">光强 {{view.lightValueText}}</view>
+      <view class="tag">{{view.sitText}}</view>
+      <view class="tag">{{view.deviceSummary}}</view>
+    </view>
+  </view>
+
+  <view class="glass trends-mini" wx:if="{{scoreHistory.length > 1}}">
+    <view class="trends-header">
+      <text>评分趋势</text>
+      <text class="trends-now">{{displayScore}}分</text>
+    </view>
+    <view class="sparkline">
+      <view
+        wx:for="{{scoreHistory}}"
+        wx:key="index"
+        class="spark-bar"
+        style="height: {{item * 0.56}}rpx; opacity: {{0.3 + (index / scoreHistory.length) * 0.7}}"
+      ></view>
+    </view>
+  </view>
+
+  <view class="glass stats-row">
+    <view class="stat-item">
+      <view class="stat-icon">🙇</view>
+      <view class="stat-count">{{dailyStats.headDownCount}}</view>
+      <view class="stat-label">今日低头</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <view class="stat-icon">😴</view>
+      <view class="stat-count">{{dailyStats.eyeFatigueCount}}</view>
+      <view class="stat-label">今日疲劳闭眼</view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">实时数据</view>
+    <view class="section-more">{{view.onlineText}}</view>
+  </view>
+
+  <view class="metric-grid">
+    <view class="glass metric-card">
+      <view class="metric-icon temp">℃</view>
+      <view class="metric-label">温度</view>
+      <view class="metric-value">{{health.temperature}}<text> ℃</text></view>
+      <view class="metric-desc">环境温度监测</view>
+    </view>
+
+    <view class="glass metric-card">
+      <view class="metric-icon hum">%</view>
+      <view class="metric-label">湿度</view>
+      <view class="metric-value">{{health.humidity}}<text> %</text></view>
+      <view class="metric-desc">空气湿度状态</view>
+    </view>
+
+    <view class="glass metric-card">
+      <view class="metric-icon light">光</view>
+      <view class="metric-label">环境光强</view>
+      <view class="metric-value">{{health.light_value}}</view>
+      <view class="metric-desc">{{view.lightText}}</view>
+    </view>
+
+    <view class="glass metric-card">
+      <view class="metric-icon ledicon">灯</view>
+      <view class="metric-label">自动照明</view>
+      <view class="metric-value text">{{health.led_state == 1 ? '已开启' : '已关闭'}}</view>
+      <view class="metric-desc">{{view.lightAdvice}}</view>
+    </view>
+
+    <view class="glass metric-card">
+      <view class="metric-icon posture">姿</view>
+      <view class="metric-label">姿态</view>
+      <view class="metric-value text">{{view.postureText}}</view>
+      <view class="metric-desc">{{health.posture_status}}</view>
+    </view>
+
+    <view class="glass metric-card">
+      <view class="metric-icon eye">眼</view>
+      <view class="metric-label">眼部</view>
+      <view class="metric-value text">{{view.eyeText}}</view>
+      <view class="metric-desc">{{health.eye_status}}</view>
+    </view>
+  </view>
+
+  <view class="glass advice-card">
+    <view class="advice-bg"></view>
+    <view class="advice-header">
+      <view class="ai-badge">AI</view>
+      <view>
+        <view class="advice-title">智能健康建议</view>
+        <view class="advice-subtitle">DeepSeek / Rule Engine · {{health.advice_source}}</view>
+      </view>
+    </view>
+    <view class="advice-text">{{health.health_advice}}</view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">行为风险进度</view>
+    <view class="section-more">阈值进度可视化</view>
+  </view>
+
+  <view class="glass progress-panel">
+    <view class="progress-item">
+      <view class="progress-row">
+        <text>久坐进度</text>
+        <text>{{health.sitting_minutes}} / 10 分钟</text>
+      </view>
+      <view class="progress-track">
+        <view class="progress-fill" style="width: {{view.progress.sitting}}%;"></view>
+      </view>
+    </view>
+
+    <view class="progress-item no-margin">
+      <view class="progress-row">
+        <text>光照强度</text>
+        <text>{{health.light_value}}</text>
+      </view>
+      <view class="progress-track">
+        <view class="progress-fill yellow" style="width: {{view.progress.light}}%;"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">设备联动</view>
+    <view class="section-more">{{view.deviceSummary}}</view>
+  </view>
+
+  <view class="device-grid">
+    <view class="glass device-card {{health.fan_state == 1 ? 'active' : ''}}">
+      <view class="device-icon">🌀</view>
+      <view class="device-name">风扇</view>
+      <view class="device-status">{{health.fan_state == 1 ? '开启' : '关闭'}}</view>
+    </view>
+
+    <view class="glass device-card {{health.led_state == 1 ? 'active light-active' : ''}}">
+      <view class="device-icon">💡</view>
+      <view class="device-name">桌面灯</view>
+      <view class="device-status">{{health.led_state == 1 ? '开启' : '关闭'}}</view>
+    </view>
+
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">控制模式</view>
+    <view class="section-more">{{controlSaving ? '保存中...' : '小程序远程控制'}}</view>
+  </view>
+
+  <view class="glass control-card">
+    <view class="mode-row">
+      <view
+        class="mode-btn {{control.control_mode == 'auto' ? 'mode-active' : ''}}"
+        bindtap="switchToAuto"
+      >
+        自动模式
+      </view>
+      <view
+        class="mode-btn {{control.control_mode == 'manual' ? 'mode-active' : ''}}"
+        bindtap="switchToManual"
+      >
+        手动模式
+      </view>
+    </view>
+
+    <view class="control-desc" wx:if="{{control.control_mode == 'auto'}}">
+      自动模式：灯光由光强传感器控制，风扇由温度阈值控制。
+    </view>
+    <view class="control-desc" wx:else>
+      手动模式：可手动控制灯光与风扇档位。
+    </view>
+
+    <view class="manual-panel">
+      <view class="control-row">
+        <view>
+          <view class="control-title">桌面灯</view>
+          <view class="control-subtitle">手动开 / 关</view>
+        </view>
+        <view
+          class="switch-btn {{control.manual_led_state == 1 ? 'switch-on' : ''}}"
+          bindtap="toggleManualLed"
+        >
+          {{control.manual_led_state == 1 ? '开启' : '关闭'}}
+        </view>
+      </view>
+
+      <view class="fan-level-title">风扇档位</view>
+      <view class="fan-level-row">
+        <view class="fan-level {{control.manual_fan_level == 0 ? 'fan-active' : ''}}" data-level="0" bindtap="setFanLevel">关</view>
+        <view class="fan-level {{control.manual_fan_level == 1 ? 'fan-active' : ''}}" data-level="1" bindtap="setFanLevel">1档</view>
+        <view class="fan-level {{control.manual_fan_level == 2 ? 'fan-active' : ''}}" data-level="2" bindtap="setFanLevel">2档</view>
+        <view class="fan-level {{control.manual_fan_level == 3 ? 'fan-active' : ''}}" data-level="3" bindtap="setFanLevel">3档</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">系统状态</view>
+    <view class="section-more">Edge · Cloud · MiniProgram</view>
+  </view>
+
+  <view class="glass system-card">
+    <view class="system-row">
+      <view class="system-left">
+        <view class="status-dot {{health.person_detected ? 'ok' : 'off'}}"></view>
+        <view>人体检测</view>
+      </view>
+      <view class="system-val">{{health.person_detected ? '已检测' : '未检测'}}</view>
+    </view>
+
+    <view class="system-row">
+      <view class="system-left">
+        <view class="status-dot {{health.face_detected ? 'ok' : 'off'}}"></view>
+        <view>人脸检测</view>
+      </view>
+      <view class="system-val">{{health.face_detected ? '已检测' : '未检测'}}</view>
+    </view>
+
+    <view class="system-row">
+      <view class="system-left">
+        <view class="status-dot {{health.light_status == 'dark' ? 'warn' : 'ok'}}"></view>
+        <view>光照检测</view>
+      </view>
+      <view class="system-val">{{view.lightText}} · {{health.light_value}}</view>
+    </view>
+
+    <view class="system-row">
+      <view class="system-left">
+        <view class="status-dot {{health.voice_queued ? 'warn' : 'ok'}}"></view>
+        <view>语音队列</view>
+      </view>
+      <view class="system-val">{{health.voice_queued ? '已入队' : '空闲'}}</view>
+    </view>
+
+    <view class="system-row no-border">
+      <view class="system-left">
+        <view class="status-dot ok"></view>
+        <view>云端更新</view>
+      </view>
+      <view class="system-val">{{view.updatedText}}</view>
+    </view>
+  </view>
+
+  <view class="footer">
+    <view>每 3 秒自动刷新 · 支持下拉刷新</view>
+    <view class="footer-small">SmartHealthDesk CPS Course Design</view>
+  </view>
+</view>

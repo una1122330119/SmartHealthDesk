@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+backend/control_state.json
+edge_python/__pycache__/
+edge_python/vision/__pycache__/
+edge_python/llm/__pycache__/
+edge_python/yolov8n-pose.pt
+*.log
+.vscode/
+.idea/
